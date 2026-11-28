@@ -17,11 +17,12 @@ where that cannot be written, to %APPDATA%\Psygnosis\Armour-Geddon\Game).
 Options, as launchers use them:
 
     armour-geddon --game-dir "C:\Games\Armour-Geddon" [--fullscreen] [--mode N]
-                  [--enhanced on|off]
+                  [--enhanced on|off] [--aspect on|off] [--scanlines on|off]
 
 --mode N is the graphics mode as in the original's menu: 0 = VGA 256 colours, 1-3 = the
 16-colour modes (2 also skips the logo and the intro). Without it the mode played last
-is used. --enhanced turns the enhanced mode (below) on or off. If the game folder has
+is used. --enhanced turns the enhanced mode (below) on or off, --aspect the 4:3 aspect
+ratio and --scanlines the CRT scanlines (below). If the game folder has
 no ARMOUR, FILM and PSYG, the program ends with exit code 1; if the game stops with an
 error, with exit code 3.
 
@@ -65,7 +66,13 @@ Ctrl+Shift+G    enhanced mode on/off: the 3D view drawn at the window's resoluti
 Ctrl+Shift+V    switch between the VGA and EGA versions of the game while it runs
 Ctrl+Shift+M    release the mouse (a click in the window gives it to the game)
 
-Both choices are remembered (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon, on a
+The window's menu (Alt+Space, or a right click on the title bar) has these too, and:
+  4:3 aspect ratio for 320 x 200 screens   on: the picture at 4:3, as on a monitor of
+                  1992; off: square pixels (16:10)
+  CRT scanlines   the dark gaps between the lines of a CRT monitor
+  About           the version, the project's page and the licences
+
+All these choices are remembered (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon, on a
 Mac in ~/Library/Application Support/Psygnosis/Armour-Geddon).
 
 In a vehicle: S starts the engine, = and - set the throttle, the arrow keys are the

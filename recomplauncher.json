@@ -118,6 +118,58 @@
           ]
         }
       ]
+    },
+    {
+      "id": "aspect",
+      "label": "Aspect ratio",
+      "in": "args",
+      "help": "4:3 shows the 320x200 picture as on a monitor of 1992; square pixels show it at 16:10. The window's menu switches while you play.",
+      "choices": [
+        {
+          "label": "As last used",
+          "args": []
+        },
+        {
+          "label": "4:3",
+          "args": [
+            "--aspect",
+            "on"
+          ]
+        },
+        {
+          "label": "Square pixels (16:10)",
+          "args": [
+            "--aspect",
+            "off"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scanlines",
+      "label": "CRT scanlines",
+      "in": "args",
+      "help": "Draws the dark gaps between the lines of a CRT monitor. The window's menu switches while you play.",
+      "choices": [
+        {
+          "label": "As last used",
+          "args": []
+        },
+        {
+          "label": "On",
+          "args": [
+            "--scanlines",
+            "on"
+          ]
+        },
+        {
+          "label": "Off",
+          "args": [
+            "--scanlines",
+            "off"
+          ]
+        }
+      ]
     }
   ],
   "actions": [

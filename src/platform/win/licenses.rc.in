@@ -1,0 +1,34 @@
+// Generated into the build folder by CMake (configure_file): the version block and the
+// licence texts the About box shows (src/platform/win/host_win.c, RT_RCDATA 3..6).
+#include <winver.h>
+
+3 RCDATA "@AG_LGPL_TXT@"
+4 RCDATA "@AG_SDL_LICENSE_TXT@"
+5 RCDATA "@AG_YMFM_LICENSE_TXT@"
+6 RCDATA "@AG_MT32_AUTHORS_TXT@"
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+PRODUCTVERSION @PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Onur BUYUKCAGLAR"
+            VALUE "FileDescription", "Armour-Geddon 64bit"
+            VALUE "FileVersion", "@PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@"
+            VALUE "InternalName", "armour-geddon"
+            VALUE "LegalCopyright", "Port (c) 2026 Onur BUYUKCAGLAR, MIT License. Armour-Geddon (c) 1992 Psygnosis Ltd."
+            VALUE "OriginalFilename", "armour-geddon.exe"
+            VALUE "ProductName", "Armour-Geddon 64bit"
+            VALUE "ProductVersion", "@PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

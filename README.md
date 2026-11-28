@@ -34,7 +34,7 @@ program reads them from that folder and never changes it.
 
 What the game writes (saved games and `SOUND.CFG`, the sound card choice) goes to a `Save` folder next to
 `armour-geddon.exe`, or to `%APPDATA%\Psygnosis\Armour-Geddon\Game` when that place is not writable. The
-settings (enhanced mode, graphics mode, game folder) are in `settings.ini` in `%APPDATA%\Psygnosis\Armour-Geddon`.
+settings (enhanced mode, graphics mode, aspect ratio, scanlines, game folder) are in `settings.ini` in `%APPDATA%\Psygnosis\Armour-Geddon`.
 
 | Key | |
 |---|---|
@@ -43,8 +43,19 @@ settings (enhanced mode, graphics mode, game folder) are in `settings.ini` in `%
 | Ctrl+Shift+V | switch the running game between its VGA (256 colours) and EGA (16 colours) versions (remembered) |
 | Ctrl+Shift+M | let the mouse go (a click in the window gives it to the game again) |
 
+The window's menu (Alt+Space, or a right click on the title bar) has these too, and **4:3 aspect ratio for
+320 x 200 screens** (on at first: the picture at 4:3, as on a monitor of 1992; off: square pixels, 16:10),
+**CRT scanlines** (off at first: the dark gaps between a CRT's lines, the same at every window size) and
+**About** (the version, this page's link and the licences).
+
+| | |
+|---|---|
+| ![CRT scanlines](screenshots/tank-crt.png) | ![The About box](screenshots/about.png) |
+| CRT scanlines with the enhanced mode | The window's About box |
+
 `armour-geddon.exe` also takes `--game-dir <folder>`, `--fullscreen`, `--mode 0|1|2|3` (the original's
-graphics modes: 0 VGA, 1-3 EGA, 2 without the logo and the introduction) and `--enhanced on|off`. It ends with
+graphics modes: 0 VGA, 1-3 EGA, 2 without the logo and the introduction), `--enhanced on|off`, `--aspect on|off`
+and `--scanlines on|off`. It ends with
 exit code 1 when the game folder has no `ARMOUR`, `FILM` and `PSYG`, and with 3 when the game stops with an
 error.
 

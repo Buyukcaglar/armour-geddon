@@ -191,10 +191,10 @@ endif()
 
 if(ANDROID)
     # SDL's Java activity loads the game as libmain.so
-    add_library(armour-geddon SHARED src/main_sdl.c src/touch_sdl.c src/gamepad_sdl.c)
+    add_library(armour-geddon SHARED src/main_sdl.c src/touch_sdl.c src/gamepad_sdl.c src/crt.c)
     set_target_properties(armour-geddon PROPERTIES OUTPUT_NAME main)
 else()
-    add_executable(armour-geddon src/main_sdl.c src/touch_sdl.c src/gamepad_sdl.c)
+    add_executable(armour-geddon src/main_sdl.c src/touch_sdl.c src/gamepad_sdl.c src/crt.c)
 endif()
 if(AG_MOBILE)       # ag_headless's main as a test mode of the app (AG_HEADLESS=1)
     target_sources(armour-geddon PRIVATE src/headless.c)
@@ -202,7 +202,18 @@ if(AG_MOBILE)       # ag_headless's main as a test mode of the app (AG_HEADLESS=
 endif()
 target_link_libraries(armour-geddon PRIVATE ag_core SDL3::SDL3)
 if(WIN32)
-    target_sources(armour-geddon PRIVATE src/platform/win/armour-geddon.rc)
+    # the system menu and the About box (src/platform/win/host_win.c); the About box shows the
+    # licences of the third-party code from the program's resources, which licenses.rc embeds
+    set(AG_LGPL_TXT "${munt_SOURCE_DIR}/mt32emu/COPYING.LESSER.txt")
+    set(AG_MT32_AUTHORS_TXT "${munt_SOURCE_DIR}/mt32emu/AUTHORS.txt")
+    set(AG_SDL_LICENSE_TXT "${CMAKE_SOURCE_DIR}/src/platform/win/SDL-LICENSE.txt")   # SDL's LICENSE.txt
+    set(AG_YMFM_LICENSE_TXT "${ymfm_SOURCE_DIR}/LICENSE")
+    configure_file(src/platform/win/licenses.rc.in "${CMAKE_BINARY_DIR}/licenses.rc" @ONLY)
+    target_sources(armour-geddon PRIVATE src/platform/win/armour-geddon.rc "${CMAKE_BINARY_DIR}/licenses.rc"
+        src/platform/win/host_win.c)
+    target_compile_definitions(armour-geddon PRIVATE
+        AG_VERSION_STR="${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}")
+    target_link_libraries(armour-geddon PRIVATE comctl32 dwmapi uxtheme shell32)
     set_target_properties(armour-geddon PROPERTIES WIN32_EXECUTABLE TRUE)     # no console window
 endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "iOS")

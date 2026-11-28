@@ -1,12 +1,16 @@
 /*
  * Armour-Geddon on SDL3: runs the recompiled game in real time in a window.
  *
- * usage: armour-geddon [--game-dir DIR] [--fullscreen] [--mode N] [game_dir] [exe] [mode_digit]
+ * usage: armour-geddon [--game-dir DIR] [--fullscreen] [--mode N] [--enhanced on|off]
+ *                      [--aspect on|off] [--scanlines on|off] [game_dir] [exe] [mode_digit]
  *   --game-dir  the folder of the player's copy (ARMOUR, FILM, PSYG), as launchers give it:
  *               only read; what the game writes goes to Save next to the program (else to
  *               Game in the preference directory). Not found: exit code 1. A run-time
  *               error in the game: exit code 3.
  *   --fullscreen  start in full screen; --mode N as mode_digit
+ *   --enhanced, --aspect, --scanlines  the enhanced mode, the 4:3 aspect ratio of the
+ *               320x200 picture (off: square pixels, 16:10) and the CRT scanlines filter
+ *               (crt.h), each remembered as if chosen in the window
  *   game_dir    directory with the original game files (default: with the game built in
  *               (platform/gamefiles.h), a folder for what it writes in the preference
  *               directory; else this program's own directory if the game is there, else
@@ -19,7 +23,9 @@
  * Keys: Alt+Enter toggles full screen, Ctrl+Shift+G the enhanced mode (the 3D
  * view drawn at the window's resolution; on by default, the choice is remembered),
  * Ctrl+Shift+V switches between the VGA and EGA versions of the game while it runs (the
- * mode is remembered too). A click in the window captures the mouse for the game's
+ * mode is remembered too). On Windows the window's system menu (Alt+Space, or a right click
+ * on the title bar; platform/win/host_win.c) has these, the 4:3 aspect ratio, the CRT
+ * scanlines and the About box. A click in the window captures the mouse for the game's
  * mouse driver; Ctrl+Shift+M releases it. The EDEN code check is answered
  * automatically from the code list the game itself loads.
  *
@@ -48,6 +54,7 @@
 #include "recomp/rt.h"
 #include "gamepad_sdl.h"
 #include "touch_sdl.h"
+#include "crt.h"
 
 #define IPS 20000000ull                 /* emulated instructions per second */
 #define DS 0x3615                       /* ARMOUR data segment at run time */
@@ -55,6 +62,10 @@
 #define AG_MOBILE 1
 #include <unistd.h>
 int headless_main(int argc, char **argv);   /* src/headless.c, built in as a test mode */
+#endif
+#if defined(_WIN32) && !defined(AG_MOBILE)
+#define AG_HOSTWIN 1
+#include "platform/win/host_win.h"
 #endif
 
 /* SDL scancode -> PC/XT set 1 make code; bit 8 marks an E0-prefixed key. */
@@ -123,6 +134,8 @@ static int setting_enhanced = 1;        /* enhanced mode, on unless turned off *
 static char setting_mode[2] = "0";      /* the mode digit last played */
 static char setting_game_dir[1024];     /* the game folder chosen in the folder dialog */
 static char setting_mt32_roms[1024];    /* a folder with the Roland MT-32 / CM-32L ROMs */
+static int setting_aspect = 1;          /* 320x200 shown at 4:3, as on a CRT (else square pixels) */
+static int setting_crt = 0;             /* the CRT scanlines filter (crt.h) */
 
 static void settings_load(void)
 {
@@ -134,6 +147,8 @@ static void settings_load(void)
     while (fgets(line, sizeof line, f)) {
         line[strcspn(line, "\r\n")] = 0;
         if (sscanf(line, "enhanced=%d", &v) == 1) setting_enhanced = v != 0;
+        else if (sscanf(line, "aspect=%d", &v) == 1) setting_aspect = v != 0;
+        else if (sscanf(line, "crt=%d", &v) == 1) setting_crt = v != 0;
         else if (sscanf(line, "mode=%d", &v) == 1 && v >= 0 && v <= 3) setting_mode[0] = (char)('0' + v);
         else if (!strncmp(line, "game_dir=", 9)) snprintf(setting_game_dir, sizeof setting_game_dir, "%s", line + 9);
         else if (!strncmp(line, "mt32_roms=", 10)) snprintf(setting_mt32_roms, sizeof setting_mt32_roms, "%s", line + 10);
@@ -146,7 +161,8 @@ static void settings_save(void)
     const char *path = settings_path();
     FILE *f = path ? fopen(path, "w") : NULL;
     if (!f) return;
-    fprintf(f, "enhanced=%d\nmode=%c\n", setting_enhanced, setting_mode[0]);
+    fprintf(f, "enhanced=%d\nmode=%c\naspect=%d\ncrt=%d\n", setting_enhanced, setting_mode[0], setting_aspect,
+            setting_crt);
     if (setting_game_dir[0]) fprintf(f, "game_dir=%s\n", setting_game_dir);
     if (setting_mt32_roms[0]) fprintf(f, "mt32_roms=%s\n", setting_mt32_roms);
     fclose(f);
@@ -373,7 +389,9 @@ static void usage(void)
            "                  it is only read, what the game writes goes to the folder Save\n"
            "  --fullscreen    start in full screen (Alt+Enter switches)\n"
            "  --mode N        0 = VGA 256 colours, 1-3 = the 16-colour modes (2 without the intro)\n"
-           "  --enhanced on|off  the 3D view at the window's resolution (Ctrl+Shift+G switches)\n");
+           "  --enhanced on|off  the 3D view at the window's resolution (Ctrl+Shift+G switches)\n"
+           "  --aspect on|off    320x200 shown at 4:3 as on a CRT (on), or with square pixels\n"
+           "  --scanlines on|off the CRT scanlines filter\n");
 }
 
 int main(int argc, char **argv)
@@ -394,6 +412,13 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--enhanced") && i + 1 < argc) {
             const char *v = argv[++i];  /* on|off, kept as if switched with Ctrl+Shift+G */
             setting_enhanced = !strcmp(v, "on") || !strcmp(v, "1");
+            settings_save();
+        }
+        else if ((!strcmp(argv[i], "--aspect") || !strcmp(argv[i], "--scanlines")) && i + 1 < argc) {
+            int on = !strcmp(argv[i + 1], "on") || !strcmp(argv[i + 1], "1");
+            if (argv[i][2] == 'a') setting_aspect = on;
+            else setting_crt = on;
+            i++;
             settings_save();
         }
         else if (!strcmp(argv[i], "--help") || !strcmp(argv[i], "-h")) { usage(); return 0; }
@@ -507,15 +532,19 @@ int main(int argc, char **argv)
         return 3;
     }
     SDL_SetRenderVSync(ren, 1);
+#ifdef AG_HOSTWIN
+    hostwin_init(SDL_GetPointerProperty(SDL_GetWindowProperties(win), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL));
+#endif
     SDL_Texture *tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 320, 200);
 #if SDL_VERSION_ATLEAST(3, 4, 0)
     SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_PIXELART);
 #else
     SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_NEAREST);
 #endif
-    SDL_Texture *hd_tex = NULL;         /* enhanced mode: the size of the picture on screen */
+    SDL_Texture *hd_tex = NULL;         /* enhanced mode or scanlines: the size of the picture on screen */
     uint32_t *hd = NULL;
     int hd_w = 0, hd_h = 0;
+    Crt crt = {0};
 
     /* AdLib output: mono at the chip's native rate; SDL converts for the device */
     SDL_AudioSpec spec = {SDL_AUDIO_S16, 1, OPL_RATE};
@@ -529,7 +558,7 @@ int main(int argc, char **argv)
     int eden = 0, running = 1;
     /* AG_SCRIPT, for testing the window build: comma separated <seconds>:<action>, the
      * action a key's scan code (hex, pressed and released), S (switch EGA/VGA), G
-     * (enhanced mode on/off), F (full screen on/off), P<file> (save the window's picture as BMP; a relative name in the game folder), R<file>
+     * (enhanced mode on/off), A (4:3 aspect on/off), C (CRT scanlines on/off), F (full screen on/off), P<file> (save the window's picture as BMP; a relative name in the game folder), R<file>
      * (the same for the 320x200 frame of the original mode),
      * T<x>/<y> (a finger down at that 320x200 pixel), D<x>/<y> (it moves there), U (it lifts),
      * M<x>/<y> (the game's mouse pointer to that pixel, in ARMOUR), b<n> (mouse buttons: 1 left,
@@ -607,6 +636,28 @@ int main(int argc, char **argv)
                 pc_mouse_buttons(buttons = 0);
             }
         }
+#ifdef AG_HOSTWIN
+        for (int cmd; (cmd = hostwin_command()) != HOSTWIN_NONE;) {
+            if (cmd == HOSTWIN_FULLSCREEN)
+                SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
+            else if (cmd == HOSTWIN_ENHANCED) toggle_enhanced();
+            else if (cmd == HOSTWIN_EGA) modeswitch_request();
+            else if (cmd == HOSTWIN_ASPECT || cmd == HOSTWIN_CRT) {
+                if (cmd == HOSTWIN_ASPECT) setting_aspect = !setting_aspect;
+                else setting_crt = !setting_crt;
+                settings_save();
+            } else if (cmd == HOSTWIN_ABOUT) {  /* modal: the game waits meanwhile */
+                if (captured) {
+                    SDL_SetWindowRelativeMouseMode(win, false);
+                    captured = 0;
+                    pc_mouse_buttons(buttons = 0);
+                }
+                hostwin_about();
+            }
+        }
+        hostwin_state(&(HostWinState){(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN) != 0, enhanced_enabled(),
+                                      !modeswitch_vga(), setting_aspect, setting_crt});
+#endif
         /* run the game up to the host clock; after a stall, resume instead of catching up */
         uint64_t target = vt0 + (SDL_GetTicksNS() - t0) / 1000 * PIT_HZ / 1000000;
         if (target > pc_vtime() + PIT_HZ / 10) {
@@ -628,15 +679,17 @@ int main(int argc, char **argv)
         if (audio && SDL_GetAudioStreamQueued(audio) < (int)(OPL_RATE / 10 * sizeof(int16_t)))
             SDL_PutAudioStreamData(audio, samples, (int)(n * sizeof(int16_t)));
 
-        /* 320x200 is shown at 4:3, as on a CRT, as large as the window allows (between
-         * the touch buttons while they are shown) */
+        /* 320x200 is shown at 4:3, as on a CRT (or with square pixels, 16:10, when the 4:3
+         * aspect ratio is off), as large as the window allows (between the touch buttons
+         * while they are shown) */
         SDL_GetCurrentRenderOutputSize(ren, &ow, &oh);
         touch_layout(win, ow, oh);
         int aw = ow - 2 * (int)touch_margin(ow, oh);
-        int pw = aw, ph = aw * 3 / 4;
+        int an = setting_aspect ? 3 : 10, ad = setting_aspect ? 4 : 16;    /* height / width */
+        int pw = aw, ph = aw * an / ad;
         if (ph > oh) {
             ph = oh;
-            pw = oh * 4 / 3;
+            pw = oh * ad / an;
         }
         dst = (SDL_FRect){(float)(ow - pw) / 2, (float)(oh - ph) / 2, (float)pw, (float)ph};
         if (pw > 0 && ph > 0) {
@@ -650,7 +703,7 @@ int main(int argc, char **argv)
             pic_h = wh;
         }
         SDL_Texture *shown = tex;
-        if (enhanced_enabled() && pw > 0 && ph > 0) {
+        if ((enhanced_enabled() || setting_crt) && pw > 0 && ph > 0) {
             if (pw != hd_w || ph != hd_h) {
                 SDL_DestroyTexture(hd_tex);
                 free(hd);
@@ -660,7 +713,32 @@ int main(int argc, char **argv)
                 hd_tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, pw, ph);
             }
             if (hd && hd_tex) {
-                enhanced_frame(hd, pw, ph, pc_vtime(), 1);
+                if (enhanced_enabled()) enhanced_frame(hd, pw, ph, pc_vtime(), 1);
+                else {                          /* the 320x200 frame scaled, each pixel its own colour */
+                    static int xs[16384];
+                    vga_frame_rgba(frame, pc_vtime(), 1);
+                    for (int x = 0; x < pw && x < 16384; x++) xs[x] = x * 320 / pw;
+                    for (int y = 0; y < ph; y++) {
+                        int sy = y * 200 / ph;
+                        uint32_t *out = hd + (size_t)y * (size_t)pw;
+                        if (y > 0 && sy == (y - 1) * 200 / ph) memcpy(out, out - pw, (size_t)pw * 4);
+                        else for (int x = 0; x < pw; x++) out[x] = frame[sy * 320 + xs[x]];
+                    }
+                }
+                if (setting_crt) {
+                    /* the scanlines spaced as over the picture's height in full screen on this
+                     * display, so a window shows them as full screen does */
+                    int fs_h = ph;
+                    const SDL_DisplayMode *dm = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(win));
+                    if (dm && dm->w > 0) {
+                        float d = dm->pixel_density > 0 ? dm->pixel_density : 1;
+                        int dw = (int)(dm->w * d + 0.5f), dh = (int)(dm->h * d + 0.5f);
+                        int fh = dw * an / ad < dh ? dw * an / ad : dh;
+                        if (fh > fs_h) fs_h = fh;
+                    }
+                    if (crt.h != ph || crt.fs_h != fs_h) crt_set(&crt, ph, fs_h, 400);
+                    crt_apply(&crt, hd, pw, ph);
+                }
                 SDL_UpdateTexture(hd_tex, NULL, hd, pw * 4);
                 shown = hd_tex;
             }
@@ -695,6 +773,8 @@ int main(int argc, char **argv)
             size_t len = end ? (size_t)(end - s) : strlen(s);
             if (*s == 'S') modeswitch_request();
             else if (*s == 'G') enhanced_enable(!enhanced_enabled());
+            else if (*s == 'A') setting_aspect = !setting_aspect;     /* 4:3 on/off (not saved) */
+            else if (*s == 'C') setting_crt = !setting_crt;           /* scanlines on/off (not saved) */
             else if (*s == 'Q') running = 0;
             else if (*s == 'M') {               /* ARMOUR's pointer to that 320x200 pixel, as ag_headless's M */
                 char *p = (char *)s + 1;
