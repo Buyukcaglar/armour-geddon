@@ -1,0 +1,19 @@
+# Generated / local
+build/
+.venv/
+__pycache__/
+*.pyc
+tools/ghidra/
+*.gpr
+*.rep/
+# Android (src/platform/android)
+.gradle/
+.cxx/
+local.properties
+# the launcher's setup (launcher/setup.ps1) puts the program here
+/play/
+/.setup-tmp/
+/* (recomp).cmd
+# the original game and the code generated from it: never published
+/_references/
+/gen/

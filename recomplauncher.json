@@ -1,0 +1,140 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Armour-Geddon 64bit",
+  "repo": "Buyukcaglar/armour-geddon",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your installed folder of the DOS game Armour-Geddon (Psygnosis, 1992): the folder that holds the files ARMOUR, FILM and PSYG.",
+      "formats": [
+        {
+          "type": "folder"
+        }
+      ],
+      "check": {
+        "file": "ARMOUR"
+      }
+    }
+  ],
+  "start": {
+    "program": [
+      "armour-geddon.exe"
+    ],
+    "args": [
+      "--game-dir",
+      "{input:game}"
+    ]
+  },
+  "saves": [
+    "{install}/Save",
+    "{config}/Psygnosis/Armour-Geddon/Game"
+  ],
+  "folders": {
+    "saves": [
+      {
+        "path": "{install}/Save",
+        "if": "{install}/Save"
+      },
+      {
+        "path": "{config}/Psygnosis/Armour-Geddon/Game"
+      }
+    ]
+  },
+  "settings": [
+    {
+      "id": "fullscreen",
+      "label": "Full screen",
+      "in": "args",
+      "help": "Starts in full screen instead of a window. Alt+Enter switches while you play.",
+      "choices": [
+        {
+          "label": "Window",
+          "args": []
+        },
+        {
+          "label": "Full screen",
+          "args": [
+            "--fullscreen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mode",
+      "label": "Graphics",
+      "in": "args",
+      "help": "The original's graphics modes. Ctrl+Shift+V switches between VGA and EGA while you play.",
+      "choices": [
+        {
+          "label": "As last played",
+          "args": []
+        },
+        {
+          "label": "VGA, 256 colours",
+          "args": [
+            "--mode",
+            "0"
+          ]
+        },
+        {
+          "label": "EGA, 16 colours",
+          "args": [
+            "--mode",
+            "1"
+          ]
+        },
+        {
+          "label": "EGA, 16 colours, no introduction",
+          "args": [
+            "--mode",
+            "2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "enhanced",
+      "label": "Enhanced 3D",
+      "in": "args",
+      "help": "Draws the 3D view at the window's resolution instead of 320x200. Ctrl+Shift+G switches while you play.",
+      "choices": [
+        {
+          "label": "As last used",
+          "args": []
+        },
+        {
+          "label": "On",
+          "args": [
+            "--enhanced",
+            "on"
+          ]
+        },
+        {
+          "label": "Off (original)",
+          "args": [
+            "--enhanced",
+            "off"
+          ]
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "saves",
+      "label": "Saves",
+      "help": "Open the folder your saved games and sound card choice (SOUND.CFG) are in.",
+      "open": "saves"
+    }
+  ],
+  "exit_codes": {
+    "1": "It couldn't start: the files ARMOUR, FILM and PSYG weren't found in your game folder. Pick your game folder again on the game's page.",
+    "3": "It stopped with an error. If your copy is not the 1992 retail release of Armour-Geddon, its programs may differ from the ones this was built from."
+  },
+  "system": {
+    "windows": {
+      "version": "10"
+    }
+  }
+}

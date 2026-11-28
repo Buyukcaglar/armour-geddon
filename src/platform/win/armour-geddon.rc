@@ -1,0 +1,3 @@
+// Windows resources: the application icon (assets/icon, built by tools/make_icons.py).
+// SDL picks up icon 1 for the window (SDL_HINT_WINDOWS_INTRESOURCE_ICON).
+1 ICON "../../../assets/icon/armour-geddon.ico"

@@ -1,0 +1,72 @@
+Armour-Geddon (1992, Psygnosis), native port
+==============================================
+
+This program runs the DOS game Armour-Geddon (the 1992 retail release) without DOS or an
+emulator: the game's original programs, recompiled to native code. It needs your own
+copy of the game: the folder of the installed DOS game, with the files ARMOUR, FILM and
+PSYG. (ARMOUR.EXE, SOUND.EXE and RUN.BAT are not needed.)
+
+Starting
+--------
+Start armour-geddon.exe. The first time it asks for the folder of your copy of the game;
+it remembers it (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon). No question is asked
+when armour-geddon.exe is in that folder itself. Your game folder is only read, never
+changed: saved games and SOUND.CFG go to the folder Save next to armour-geddon.exe (or,
+where that cannot be written, to %APPDATA%\Psygnosis\Armour-Geddon\Game).
+
+Options, as launchers use them:
+
+    armour-geddon --game-dir "C:\Games\Armour-Geddon" [--fullscreen] [--mode N]
+                  [--enhanced on|off]
+
+--mode N is the graphics mode as in the original's menu: 0 = VGA 256 colours, 1-3 = the
+16-colour modes (2 also skips the logo and the intro). Without it the mode played last
+is used. --enhanced turns the enhanced mode (below) on or off. If the game folder has
+no ARMOUR, FILM and PSYG, the program ends with exit code 1; if the game stops with an
+error, with exit code 3.
+
+A game folder given without --game-dir (armour-geddon "C:\Games\Armour-Geddon") is
+used as it is: the game then also saves there. A second argument names the program
+folder (the same folder by default), a third the mode digit.
+
+Launchers: RecompLauncher (recomplauncher.com) starts the program with your game
+folder; recomplauncher.json beside the program tells it how. sp00nznet's
+recomp-launcher installs it with this project's launcher/setup.ps1.
+
+Builds with the game built in (made from the repository with the game's files present,
+for the owner of the game only) need no game folder: their saved games and SOUND.CFG
+are in the folder Game next to settings.ini (on a Mac ~/Library/Application
+Support/Psygnosis/Armour-Geddon/Game; on an iPhone or iPad the app's folder in the
+Files app).
+
+Sound: the game plays on an emulated AdLib, Sound Blaster or Roland LAPC-I / MT-32,
+as chosen in SOUND.CFG (one byte: 0 AdLib, 2 Sound Blaster, 4 Roland; the original's
+SOUND.EXE is not needed). The Roland needs the ROM files of a Roland CM-32L
+(CM32L_CONTROL.ROM and CM32L_PCM.ROM) or MT-32 (MT32_CONTROL.ROM and MT32_PCM.ROM),
+which are not included: put them into a ROMS folder next to settings.ini, next to the
+program, or in the game folder. If the game folder has no SOUND.CFG, one is written for
+the Roland when its ROMs are there, else for the Sound Blaster.
+
+iPhone and iPad: the game is in the app. A finger on the picture is the
+mouse: tap to click, drag to drag. The buttons at the sides are the keys a vehicle
+needs (FIRE = Enter, ENG = S, THR+/THR- = the throttle, Q A Z = weapon slots, OUT,
+FWD, MAP = views); TYPE opens the keyboard for names; KEYS hides the buttons.
+
+A paired keyboard works as on a computer. A game controller: left stick = stick,
+right stick = mouse pointer, A / B = left / right mouse button (click, fire), X =
+engine, Y = look ahead, LB = next weapon slot, RB = outside view, LT / RT = throttle
+down / up, d-pad = gun elevation (up/down) and yaw (left/right), Back = satellite
+view, Start = Esc.
+
+Keys
+----
+Alt+Enter       full screen on/off
+Ctrl+Shift+G    enhanced mode on/off: the 3D view drawn at the window's resolution
+Ctrl+Shift+V    switch between the VGA and EGA versions of the game while it runs
+Ctrl+Shift+M    release the mouse (a click in the window gives it to the game)
+
+Both choices are remembered (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon, on a
+Mac in ~/Library/Application Support/Psygnosis/Armour-Geddon).
+
+In a vehicle: S starts the engine, = and - set the throttle, the arrow keys are the
+stick (down pulls the nose up), Enter fires, keypad keys choose the view.
