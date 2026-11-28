@@ -418,7 +418,7 @@ Blaster); AdLib Gold's driver is not in any release.
   lifted with; CMake uses `gen/recomp` when `build/recomp` has none). The new public
   `armour-geddon` has the same without the game and what is derived from it
   (`tools/export_public.sh`; its README, `.gitignore`, screenshots and installer workflow
-  are in `public/`). First public release v0.1.0: `armour-geddon-Windows.zip`, built by
+  are in `public/`). First public release v1.0: `armour-geddon-Windows.zip`, built by
   `tools/build_release.cmd` without the game built in.
 - **Launcher support**, as in the other recompilation projects: `recomplauncher.json`
   (RecompLauncher: game folder checked for ARMOUR, `--game-dir`, settings for full screen,

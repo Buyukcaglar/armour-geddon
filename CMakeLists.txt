@@ -11,7 +11,7 @@ if(CMAKE_HOST_APPLE AND CMAKE_GENERATOR MATCHES "Makefiles" AND NOT CMAKE_MAKE_P
         set(CMAKE_MAKE_PROGRAM "${AG_DEVELOPER_DIR}/usr/bin/make" CACHE FILEPATH "make, by a path without spaces")
     endif()
 endif()
-project(ArmourGeddon VERSION 0.1.0 LANGUAGES C CXX)
+project(ArmourGeddon VERSION 1.0.0 LANGUAGES C CXX)
 if(WIN32)
     enable_language(RC)
 endif()

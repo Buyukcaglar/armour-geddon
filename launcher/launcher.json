@@ -3,7 +3,7 @@
   "repo": "Buyukcaglar/armour-geddon",
   "accent": "#d08a1c",
   "note": {
-    "default": "Nothing is compiled: the setup downloads this project's newest Windows release from GitHub (about 2 MB) and points it at your copy. It takes under a minute and needs the installed folder of the DOS game Armour-Geddon (Psygnosis, 1992: the one that holds the files ARMOUR, FILM and PSYG). Windows only."
+    "default": "Nothing is compiled: the setup downloads this project's newest Windows release from GitHub (about 5 MB) and points it at your copy. It takes under a minute and needs the installed folder of the DOS game Armour-Geddon (Psygnosis, 1992: the one that holds the files ARMOUR, FILM and PSYG). Windows only."
   },
   "game": {
     "name": "Armour-Geddon (DOS)",
@@ -20,7 +20,7 @@
       "-ExecutionPolicy",
       "Bypass",
       "-File",
-      "launcher\setup.ps1",
+      "launcher\\setup.ps1",
       "-Game",
       "{game}"
     ]
