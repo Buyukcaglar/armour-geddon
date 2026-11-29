@@ -80,9 +80,9 @@ the folder of your own Armour-Geddon (the one with `ARMOUR`, `FILM` and `PSYG`).
   once and press Play. It starts `armour-geddon.exe --game-dir <folder>` as `recomplauncher.json` (in this
   repository and in the release's zip) says; its page for the game has the full screen, graphics mode and
   enhanced mode settings and opens the saves folder.
-- **[sp00nznet's recomp-launcher](https://github.com/sp00nznet/recomp-launcher)** (Windows): the release has
-  `ArmourGeddon-Installer-windows-x64.exe`. In a checkout of this repository,
-  `launcher\setup.ps1 -Game "<folder>"` does the same by hand: it downloads the newest Windows release into
+- **[sp00nznet's recomp-launcher](https://github.com/sp00nznet/recomp-launcher)** (Windows): it runs
+  this repository's `launcher\setup.ps1`, which you can also start by hand in a checkout,
+  `launcher\setup.ps1 -Game "<folder>"`: it downloads the newest Windows release into
   `play\` and writes `Armour-Geddon (recomp).cmd`, which starts it with your game folder.
 
 ## Building it yourself

@@ -3,7 +3,8 @@
 # "armour-geddon" repository): every tracked file except the original game files (_references/) and
 # what is derived from them (gen/: the recompiled programs and the coverage lists), which are
 # Psygnosis' and must not be published. The public repository has its own README.md and .gitignore
-# (public/ here holds them, with its screenshots and the installer workflow) and its own history.
+# (public/ here holds them, with its screenshots) and its own history. Each release has one file per
+# platform and nothing else: no installer, no workflow that builds one. .recomp.json is kept only there.
 #
 #   tools/export_public.sh DIR
 set -e
@@ -18,7 +19,7 @@ skip() {
 # what an earlier export left that is no longer here
 if [ -d "$DIR/.git" ]; then
     (cd "$DIR" && git ls-files) | while IFS= read -r f; do
-        case "$f" in README.md|.gitignore|screenshots/*|.github/*) continue ;; esac
+        case "$f" in README.md|.gitignore|screenshots/*|.recomp.json) continue ;; esac
         git ls-files --error-unmatch "$f" >/dev/null 2>&1 || rm -f "$DIR/$f"
     done
 fi
@@ -27,9 +28,6 @@ git ls-files | skip | while IFS= read -r f; do
     cp -p "$f" "$DIR/$f"
 done
 cp -p public/README.md public/.gitignore "$DIR/"
-# the installer workflow is under public/ so that it never runs in this repository
-mkdir -p "$DIR/.github"
-cp -pR public/.github/. "$DIR/.github/"
 if ls public/screenshots/*.png >/dev/null 2>&1; then
     mkdir -p "$DIR/screenshots"
     cp -p public/screenshots/*.png "$DIR/screenshots/"

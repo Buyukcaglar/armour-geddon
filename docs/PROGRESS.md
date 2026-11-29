@@ -452,3 +452,8 @@ Blaster); AdLib Gold's driver is not in any release.
   `aspect=`, `crt=`; AG_SCRIPT actions `A`, `C`. Checked in the window: the menu's items,
   the About box opened by its command and closed by OK, the film and a heavy tank with the
   scanlines in 4:3 and 16:10, enhanced and original.
+- **No installer**: the release has one file per platform (`armour-geddon-Windows.zip`),
+  nothing else. The installer workflow (`ArmourGeddon-Installer-windows-x64.exe`,
+  `SHA256SUMS.txt` on each `v*` tag) is removed and its files are off the v1.0 release;
+  sp00nznet's recomp-launcher still works from a checkout (`launcher/setup.ps1`, which checks
+  the download against the digest GitHub lists for it).
