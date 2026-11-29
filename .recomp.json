@@ -1,0 +1,59 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Armour-Geddon",
+  "wikidata": "Q1406891",
+  "system": "PC (DOS)",
+  "type": "recomp",
+  "original": {
+    "revision": "DOS retail release of 1992 (three floppies), installed: the folder that holds ARMOUR, FILM and PSYG"
+  },
+  "project": "Armour-Geddon 64bit",
+  "status": "released",
+  "targets": [
+    "Windows"
+  ],
+  "toolchain": [
+    "Own 16-bit x86-to-C recompiler (tools/recomp)",
+    "Unicorn",
+    "SDL3"
+  ],
+  "approach": "The 16-bit DOS programs unpacked and statically recompiled to C, run on a native runtime standing in for DOS, EMS, VGA/EGA, AdLib, Sound Blaster and the Roland MT-32, with coverage recorded under a Unicorn-based PC for code the game loads or patches at run time",
+  "maintainers": [
+    {
+      "name": "Onur BUYUKCAGLAR",
+      "link": "https://github.com/Buyukcaglar"
+    }
+  ],
+  "links": [
+    {
+      "label": "RecompLauncher",
+      "url": "https://recomplauncher.com"
+    },
+    {
+      "label": "RecompStore developer page",
+      "url": "https://recompstore.com/dev/buyukcaglar"
+    }
+  ],
+  "launchers": [
+    {
+      "path": "recomplauncher.json",
+      "format": "RecompLauncher"
+    },
+    {
+      "path": "launcher/launcher.json",
+      "format": "sp00nznet recomp-launcher"
+    }
+  ],
+  "tags": [
+    "psygnosis",
+    "simulation",
+    "tanks",
+    "dos",
+    "1992",
+    "vga",
+    "ega",
+    "mt-32",
+    "static-recompilation"
+  ],
+  "notes": "v1.0: Windows x64, with an installer for sp00nznet recomp-launcher. Enhanced mode draws the 3D view at the window resolution; the running game switches between its VGA and EGA versions (Ctrl+Shift+V); 4:3 or square pixels, CRT scanlines, game controllers. Sound on an emulated AdLib, Sound Blaster or Roland MT-32/CM-32L (Munt, with your own ROMs). The recompiled game is generated from your own copy and is not published; the same sources also build for macOS, iOS and Android."
+}
