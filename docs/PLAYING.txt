@@ -8,16 +8,27 @@ PSYG. (ARMOUR.EXE, SOUND.EXE and RUN.BAT are not needed.)
 
 Starting
 --------
-Start armour-geddon.exe. The first time it asks for the folder of your copy of the game;
-it remembers it (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon). No question is asked
-when armour-geddon.exe is in that folder itself. Your game folder is only read, never
-changed: saved games and SOUND.CFG go to the folder Save next to armour-geddon.exe (or,
-where that cannot be written, to %APPDATA%\Psygnosis\Armour-Geddon\Game).
+Windows: start armour-geddon.exe. The first time it asks for the folder of your copy of
+the game; it remembers it (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon). No question
+is asked when armour-geddon.exe is in that folder itself. Your game folder is only read,
+never changed: saved games and SOUND.CFG go to the folder Save next to armour-geddon.exe
+(or, where that cannot be written, to %APPDATA%\Psygnosis\Armour-Geddon\Game).
+
+macOS (11 or later, Apple silicon or Intel): unpack the zip and start Armour-Geddon.app
+(you may move it to Applications). The first time it asks for the folder of your copy of
+the game; it remembers it (settings.ini in ~/Library/Application Support/Psygnosis/
+Armour-Geddon). No question is asked when Armour-Geddon.app is in that folder itself.
+Your game folder is only read, never changed: saved games and SOUND.CFG go to
+~/Library/Application Support/Psygnosis/Armour-Geddon/Game.
 
 Options, as launchers use them:
 
     armour-geddon --game-dir "C:\Games\Armour-Geddon" [--fullscreen] [--mode N]
                   [--enhanced on|off] [--aspect on|off] [--scanlines on|off]
+
+On a Mac the program is Armour-Geddon.app/Contents/MacOS/armour-geddon, or:
+
+    open Armour-Geddon.app --args --game-dir ~/Games/Armour-Geddon [options as above]
 
 --mode N is the graphics mode as in the original's menu: 0 = VGA 256 colours, 1-3 = the
 16-colour modes (2 also skips the logo and the intro). Without it the mode played last
@@ -30,8 +41,8 @@ A game folder given without --game-dir (armour-geddon "C:\Games\Armour-Geddon") 
 used as it is: the game then also saves there. A second argument names the program
 folder (the same folder by default), a third the mode digit.
 
-Launchers: RecompLauncher (recomplauncher.com) starts the program with your game
-folder; recomplauncher.json beside the program tells it how. sp00nznet's
+Launchers (Windows): RecompLauncher (recomplauncher.com) starts the program with your
+game folder; recomplauncher.json beside the program tells it how. sp00nznet's
 recomp-launcher installs it with this project's launcher/setup.ps1.
 
 Builds with the game built in (made from the repository with the game's files present,
@@ -61,18 +72,21 @@ view, Start = Esc.
 
 Keys
 ----
-Alt+Enter       full screen on/off
+Alt+Enter       full screen on/off (on a Mac: Option+Return)
 Ctrl+Shift+G    enhanced mode on/off: the 3D view drawn at the window's resolution
 Ctrl+Shift+V    switch between the VGA and EGA versions of the game while it runs
 Ctrl+Shift+M    release the mouse (a click in the window gives it to the game)
+(On a Mac these are Control+Shift, not Command+Shift.)
 
-The window's menu (Alt+Space, or a right click on the title bar) has these too, and:
+On Windows the window's menu (Alt+Space, or a right click on the title bar) has these
+too, and:
   4:3 aspect ratio for 320 x 200 screens   on: the picture at 4:3, as on a monitor of
                   1992; off: square pixels (16:10)
   CRT scanlines   the dark gaps between the lines of a CRT monitor
   About           the version, the project's page and the licences
 
-All these choices are remembered (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon, on a
+On a Mac, choose these two with --aspect and --scanlines (above), or aspect=0|1 and
+crt=0|1 in settings.ini. All these choices are remembered (settings.ini in %APPDATA%\Psygnosis\Armour-Geddon, on a
 Mac in ~/Library/Application Support/Psygnosis/Armour-Geddon).
 
 In a vehicle: S starts the engine, = and - set the throttle, the arrow keys are the
